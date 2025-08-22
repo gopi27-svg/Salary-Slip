@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Futurense Payslip Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* --- PROFESSIONAL DESIGN SYSTEM --- */
+    :root {
+      --blue: #007BFF;
+      --indigo: #6610f2;
+      --purple: #6f42c1;
+      --pink: #e83e8c;
+      --red: #dc3545;
+      --orange: #fd7e14;
+      --yellow: #ffc107;
+      --green: #28a745;
+      --teal: #20c997;
+      --cyan: #17a2b8;
+      --white: #fff;
+      --gray: #6c757d;
+      --gray-dark: #343a40;
+      --primary: #007BFF;
+      --secondary: #6c757d;
+      --success: #28a745;
+      --info: #17a2b8;
+      --warning: #ffc107;
+      --danger: #dc3545;
+      --light: #f8f9fa;
+      --dark: #343a40;
+      --font-family-sans-serif: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+      --shadow-sm: 0 .125rem .25rem rgba(0,0,0,.075);
+      --shadow-md: 0 .5rem 1rem rgba(0,0,0,.15);
+      --shadow-lg: 0 1rem 3rem rgba(0,0,0,.175);
+      --border-radius: .375rem;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-family-sans-serif);
+      font-size: 1rem;
+      font-weight: 400;
+      line-height: 1.5;
+      color: var(--dark);
+      background-color: #f4f7f9;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    body.modal-open { overflow: hidden; }
+
+    /* --- HEADER --- */
+    .app-header {
+      background-color: var(--white);
+      padding: 1rem 2rem;
+      border-bottom: 1px solid #dee2e6;
+      display: flex;
+      align-items: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .app-header .logo {
+      height: 100px;
+      border-radius: var(--border-radius);
+    }
+    .app-header .title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--dark);
+      margin-left: 1rem;
+    }
+
+    /* --- LAYOUT & CARD --- */
+    .wrap { max-width: 1400px; margin: 2rem auto; padding: 0 2rem; }
+    .card {
+      background-color: var(--white);
+      border: 1px solid #e1e4e8;
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow-sm);
+      padding: 2rem;
+    }
+    label { font-size: .875rem; font-weight: 600; color: var(--gray-dark); display: block; margin-bottom: .5rem; }
+
+    /* --- FORMS & BUTTONS --- */
+    select, button, input {
+      display: block;
+      width: 100%;
+      padding: .625rem .75rem;
+      font-size: 1rem;
+      font-family: inherit;
+      line-height: 1.5;
+      color: var(--dark);
+      background-color: var(--white);
+      background-clip: padding-box;
+      border: 1px solid #ced4da;
+      border-radius: var(--border-radius);
+      transition: border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+    }
+    select:focus, input:focus {
+      color: #212529;
+      background-color: #fff;
+      border-color: #86b7fe;
+      outline: 0;
+      box-shadow: 0 0 0 0.25rem rgba(13,110,253,.25);
+    }
+    button { width: auto; cursor: pointer; font-weight: 500; }
+    .btn-primary { color: var(--white); background-color: var(--primary); border-color: var(--primary); }
+    .btn-primary:hover { background-color: #0b5ed7; border-color: #0a58ca; }
+    .btn-secondary { color: var(--white); background-color: var(--secondary); border-color: var(--secondary); }
+    .btn-secondary:hover { background-color: #5c636a; border-color: #565e64; }
+    button:disabled { opacity: .65; cursor: not-allowed; }
+    .row { display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap; }
+    .search-group { flex: 1 1 auto; min-width: 250px; }
+    #msg { padding: 1rem 1rem; margin-top: 1.5rem; border-radius: var(--border-radius); border: 1px solid transparent; display: none; }
+    #msg.success { color: #0f5132; background-color: #d1e7dd; border-color: #badbcc; display: block; }
+    #msg.error { color: #842029; background-color: #f8d7da; border-color: #f5c2c7; display: block; }
+    #msg.info { color: #055160; background-color: #cff4fc; border-color: #b6effb; display: block; }
+
+    /* --- TABLE --- */
+    .table-container { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; font-size: .95rem; background-color: var(--white); }
+    th, td { border-bottom: 1px solid #dee2e6; padding: 1rem; text-align: left; vertical-align: middle; }
+    th { background-color: #f8f9fa; font-weight: 600; color: var(--secondary); text-transform: uppercase; font-size: .75rem; letter-spacing: .05em; }
+    tbody tr:nth-of-type(even) { background-color: rgba(0,0,0,.02); }
+    tbody tr:hover { background-color: rgba(0,123,255,.05); }
+    .month-header td { background-color: #e9ecef; font-weight: 700; color: var(--primary); }
+    .actions { display: flex; gap: .75rem; }
+    .actions .btn-preview { color: var(--primary); background-color: transparent; border: 1px solid var(--primary); }
+    .actions .btn-preview:hover { background-color: var(--primary); color: var(--white); }
+    .actions .btn-download { color: var(--white); background-color: var(--secondary); border-color: var(--secondary); }
+    .actions .btn-download:hover { background-color: #5c636a; border-color: #565e64; }
+
+    /* --- MODAL --- */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5);
+      display: flex; align-items: center; justify-content: center; z-index: 1050;
+      opacity: 0; visibility: hidden; transition: opacity .15s linear;
+    }
+    .modal-overlay.visible { opacity: 1; visibility: visible; }
+    .modal-content {
+      background-color: var(--white); border-radius: var(--border-radius); box-shadow: var(--shadow-lg);
+      display: flex; flex-direction: column; width: 100%; max-width: 900px; height: 90vh;
+      transform: translateY(-50px); transition: transform .3s ease-out;
+    }
+    .modal-overlay.visible .modal-content { transform: translateY(0); }
+    .modal-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 1.5rem; border-bottom: 1px solid #dee2e6;
+    }
+    .modal-title { font-size: 1.25rem; font-weight: 600; margin: 0; }
+    .modal-subtitle { font-size: .875rem; color: var(--secondary); margin: 0; }
+    .modal-body { flex-grow: 1; padding: 0; background-color: #f8f9fa; }
+    .modal-body iframe { border: none; width: 100%; height: 100%; }
+    .btn-close {
+      background: transparent; border: none; font-size: 1.5rem; font-weight: 700; line-height: 1;
+      padding: .5rem 1rem; cursor: pointer; color: var(--secondary); opacity: 0.7;
+    }
+    .btn-close:hover { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <img src="https://i.postimg.cc/44S4b7jP/USDC-Theme.jpg" alt="Company Logo" class="logo">
+    <h1 class="title">Futurense Payslip Portal</h1>
+  </header>
+
+  <div class="wrap">
+      <div class="card">
+        <div class="row">
+          <div class="search-group">
+            <label for="month">Select Month</label>
+            <div style="display: flex; gap: 0.5rem;">
+              <button id="prevBtn" title="Previous Month" class="btn-secondary">◀</button>
+              <select id="month"></select>
+              <button id="nextBtn" title="Next Month" class="btn-secondary">▶</button>
+            </div>
+          </div>
+          <div class="search-group">
+            <label for="search">Search Employee</label>
+            <input id="search" type="text" placeholder="Search by name or code…">
+          </div>
+          <div style="display: flex; gap: 0.5rem;">
+            <button id="downloadSelectedBtn" class="btn-secondary" style="display:none;">Download Selected (0)</button>
+            <button id="downloadAllBtn" class="btn-primary">Download All (ZIP)</button>
+          </div>
+        </div>
+        <div id="msg"></div>
+        <div id="list" class="table-container"></div>
+      </div>
+  </div>
+
+  <div class="modal-overlay" id="previewModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <h5 id="prevTitle" class="modal-title"></h5>
+            <div id="prevSub" class="modal-subtitle"></div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 1rem;">
+            <button id="modalDownloadBtn" class="btn-primary">Download</button>
+            <button id="closeBtn" class="btn-close">&times;</button>
+          </div>
+        </div>
+        <div class="modal-body"><iframe id="previewIframe" title="Payslip Preview"></iframe></div>
+      </div>
+  </div>
+
+  <script>
+    const API_BASE = "https://script.google.com/macros/s/AKfycby5TB3kM-UhDT3rk8PnxdAVF2hcwHB5gxoSaD08cLnmS4x0N_BeHrrZvQU7WHe9965f/exec";
+    let months = [];
+    let allEmployeesData = [];
+    let payslipCache = {};
+    let currentPreview = null;
+
+    function jsonpWithTimeout(params, timeoutMs = 30000) { // 30-second timeout
+        return new Promise((resolve, reject) => {
+            let timeoutId = null;
+            const fn = "cb_" + Math.random().toString(36).slice(2);
+            const q = new URLSearchParams({ ...params, callback: fn }).toString();
+            const s = document.createElement("script");
+            s.src = API_BASE + "?" + q;
+
+            const cleanup = () => {
+                if (timeoutId) clearTimeout(timeoutId);
+                delete window[fn];
+                s.remove();
+            };
+
+            window[fn] = (payload) => {
+                cleanup();
+                resolve(payload);
+            };
+
+            s.onerror = () => {
+                cleanup();
+                reject(new Error("Network error. The script could not be loaded."));
+            };
+
+            timeoutId = setTimeout(() => {
+                cleanup();
+                reject(new Error("Request timed out. The server is taking too long to respond."));
+            }, timeoutMs);
+
+            document.body.appendChild(s);
+        });
+    }
+
+    function apiGetMonths(){ return jsonpWithTimeout({ action:"getMonths" }); }
+    function apiListEmployees(month){ return jsonpWithTimeout({ action:"listEmployees", month }); }
+    function apiGeneratePayslip(emp, month){ return jsonpWithTimeout({ action:"generatePayslip", emp, month }); }
+    function apiGenerateAll(month){ return jsonpWithTimeout({ action:"generateAll" }); }
+
+    function msg(t, cls=''){ const el=document.getElementById('msg'); el.className = cls; el.innerHTML=t; el.style.display='block'; }
+    function escapeHtml(s){ return (s||'').replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    function triggerDownload(url, filename){ const a=document.createElement('a'); a.href=url; a.download=filename; document.body.appendChild(a); a.click(); a.remove(); }
+    const delay = ms => new Promise(res => setTimeout(res, ms));
+
+    function populateMonths(list){
+      months = list || [];
+      const sel = document.getElementById('month');
+      sel.innerHTML = '<option value="*">All Months</option>';
+      months.forEach(m=>{ const o=document.createElement('option'); o.value=m; o.textContent=m; sel.appendChild(o); });
+      toggleControls();
+    }
+
+    function renderTable(){
+      const container = document.getElementById('list');
+      const isAllMonthsView = document.getElementById('month').value === '*';
+      const q = (document.getElementById('search').value || '').trim().toLowerCase();
+      
+      const filtered = !q ? allEmployeesData : allEmployeesData.filter(e =>
+          (e.name||'').toLowerCase().includes(q) || (e.code||'').toLowerCase().includes(q)
+      );
+
+      if (!filtered.length){ container.innerHTML = '<div style="text-align:center; padding: 40px; color: var(--gray);">No matching employees found.</div>'; return; }
+      
+      let html = `<table><thead><tr>
+        <th><input type="checkbox" id="selectAllCheck" title="Select All" style="width: auto; display: block; margin: auto;"></th>
+        <th>Name</th><th>Emp Code</th><th>Designation</th><th style="text-align: right;">Actions</th>
+      </tr></thead><tbody>`;
+
+      if (isAllMonthsView) {
+        const grouped = filtered.reduce((acc, emp) => { (acc[emp.month] = acc[emp.month] || []).push(emp); return acc; }, {});
+        months.slice().reverse().forEach(month => {
+          if (grouped[month] && grouped[month].length > 0) {
+            html += `<tr class="month-header"><td colspan="5"><strong>${escapeHtml(month)}</strong></td></tr>`;
+            grouped[month].forEach(emp => { html += employeeRowHtml(emp); });
+          }
+        });
+      } else {
+        filtered.forEach(emp => { html += employeeRowHtml(emp); });
+      }
+      
+      html += '</tbody></table>';
+      container.innerHTML = html;
+      updateSelectedCount();
+    }
+
+    function employeeRowHtml(emp) {
+      const empCode = escapeHtml(emp.code);
+      const empName = escapeHtml(emp.name);
+      const empMonth = escapeHtml(emp.month);
+      return `<tr>
+        <td><input type="checkbox" class="employee-check" data-emp-code="${empCode}" data-month="${empMonth}" style="width: auto; display: block; margin: auto;"></td>
+        <td><strong>${empName}</strong></td>
+        <td>${empCode}</td>
+        <td>${escapeHtml(emp.designation||'')}</td>
+        <td><div class="actions" style="justify-content: flex-end;">
+          <button class="btn-preview" onclick="onPreview(this, '${empCode}', '${empName}', '${empMonth}')">Preview</button>
+          <button class="btn-download" onclick="onDownload(this, '${empCode}', '${empMonth}')">Download</button>
+        </div></td>
+      </tr>`;
+    }
+
+    async function getPayslip(empCode, month) {
+      const cacheKey = `${empCode}_${month}`;
+      if (payslipCache[cacheKey]) {
+        return { ok: true, file: payslipCache[cacheKey], fromCache: true };
+      }
+      const res = await apiGeneratePayslip(empCode, month);
+      if (res.ok && res.file) {
+        payslipCache[cacheKey] = res.file;
+      }
+      return res;
+    }
+
+    async function onPreview(btn, empCode, empName, month) {
+      const originalText = btn.innerHTML;
+      btn.innerHTML = 'Generating…';
+      btn.disabled = true;
+      try {
+        const res = await getPayslip(empCode, month);
+        if (res.ok && res.file) {
+          currentPreview = res.file;
+          document.getElementById('prevTitle').textContent = empName;
+          document.getElementById('prevSub').textContent = res.file.name;
+          document.getElementById('previewIframe').src = res.file.dataUrl;
+          document.getElementById('previewModal').classList.add('visible');
+          document.body.classList.add('modal-open');
+          if (res.fromCache) msg(`Opened preview for <b>${empName}</b>`, 'success');
+        } else {
+          msg('Error: ' + (res.error || 'Could not generate file.'), 'error');
+        }
+      } catch (err) {
+        msg('Error: ' + err.message, 'error');
+      } finally {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+      }
+    }
+
+    async function onDownload(btn, empCode, month) {
+      const originalText = btn.innerHTML;
+      btn.innerHTML = 'Generating…';
+      btn.disabled = true;
+      try {
+        const res = await getPayslip(empCode, month);
+        if (res.ok && res.file) {
+          triggerDownload(res.file.dataUrl, res.file.name);
+          msg(`Downloaded: <b>${res.file.name}</b> ${res.fromCache ? '(from cache)' : ''}`, 'success');
+        } else {
+          msg('Error: ' + (res.error || 'Could not generate file.'), 'error');
+        }
+      } catch(err) {
+        msg('Error: ' + err.message, 'error');
+      } finally {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+      }
+    }
+
+    function closePreview(){
+      const modal = document.getElementById('previewModal');
+      modal.classList.remove('visible');
+      document.body.classList.remove('modal-open');
+      document.getElementById('previewIframe').src = 'about:blank';
+      currentPreview = null;
+    }
+    
+    async function onDownloadSelected(){
+      const btn = document.getElementById('downloadSelectedBtn');
+      const selection = Array.from(document.querySelectorAll('.employee-check:checked')).map(cb => ({ code: cb.dataset.empCode, month: cb.dataset.month }));
+      if (!selection.length) return;
+
+      btn.textContent = 'Generating…';
+      btn.disabled = true;
+      
+      try {
+        msg(`Downloading ${selection.length} individual payslip(s)…`, 'info');
+        let filesDownloaded = 0, filesFailed = 0;
+
+        for (const sel of selection) {
+            try {
+              const res = await getPayslip(sel.code, sel.month);
+              if (res.ok && res.file) {
+                  triggerDownload(res.file.dataUrl, res.file.name);
+                  filesDownloaded++;
+                  await delay(250);
+              } else {
+                  filesFailed++;
+              }
+            } catch (err) {
+                filesFailed++;
+            }
+        }
+
+        if (filesDownloaded > 0 && filesFailed === 0) msg(`Successfully downloaded <b>${filesDownloaded} payslip(s)</b>.`, 'success');
+        else if (filesDownloaded > 0 && filesFailed > 0) msg(`Downloaded <b>${filesDownloaded} payslip(s)</b>. Failed to download ${filesFailed}.`, 'error');
+        else msg(`Could not download any of the selected payslips.`, 'error');
+      } finally {
+        updateSelectedCount();
+      }
+    }
+
+    async function onDownloadAll(){
+        const btn = document.getElementById('downloadAllBtn');
+        const month = document.getElementById('month').value; 
+        if(month === '*') return;
+
+        const originalText = btn.textContent;
+        btn.textContent = 'Generating…';
+        btn.disabled = true;
+
+        try {
+            msg(`Generating ZIP for <b>${month}</b>…`, 'info');
+            const res = await apiGenerateAll(month);
+            if (res.ok && res.zip) {
+                triggerDownload(res.zip, `Payslips_${month.replace(/[^\w.-]/g, '_')}.zip`);
+                msg(`Downloaded ZIP for <b>${month}</b>.`, 'success');
+            } else { 
+                msg(res.error || 'No PDFs generated for this month.', 'error'); 
+            }
+        } catch (err) {
+            msg('Error: ' + err.message, 'error');
+        } finally {
+            btn.textContent = originalText;
+            btn.disabled = false;
+        }
+    }
+
+    async function loadEmployees(){
+      payslipCache = {};
+      closePreview();
+      const month = document.getElementById('month').value;
+      const monthText = month === '*' ? 'all months' : `<b>${month}</b>`;
+      msg(`Loading employees for ${monthText}…`, 'info');
+
+      try {
+        let employeeList = [];
+        if (month === '*') {
+          const promises = months.map(m => apiListEmployees(m));
+          const results = await Promise.all(promises);
+          results.forEach((res, index) => {
+            if (res.ok && res.employees) {
+              res.employees.forEach(emp => emp.month = months[index]);
+              employeeList.push(...res.employees);
+            }
+          });
+        } else {
+          const res = await apiListEmployees(month);
+          if (res.ok && res.employees) {
+            res.employees.forEach(emp => emp.month = month);
+            employeeList = res.employees;
+          } else {
+             throw new Error(res.error || "Failed to load employee list.");
+          }
+        }
+        allEmployeesData = employeeList;
+        renderTable();
+        msg(`Loaded ${allEmployeesData.length} records for ${monthText}.`, 'success');
+      } catch (err) {
+        msg('Error loading employee data: ' + err.message, 'error');
+        allEmployeesData = [];
+        renderTable();
+      }
+      toggleControls();
+    }
+    
+    function updateSelectedCount() {
+        const selected = document.querySelectorAll('.employee-check:checked').length;
+        const btn = document.getElementById('downloadSelectedBtn');
+        btn.style.display = selected > 0 ? 'inline-block' : 'none';
+        btn.textContent = `Download Selected (${selected})`;
+        btn.disabled = selected === 0;
+    }
+
+    function toggleControls() {
+        const month = document.getElementById('month').value;
+        const isAll = month === '*';
+        const currentIndex = months.indexOf(month);
+        document.getElementById('prevBtn').disabled = isAll || currentIndex <= 0;
+        document.getElementById('nextBtn').disabled = isAll || currentIndex >= months.length - 1;
+        document.getElementById('downloadAllBtn').style.display = isAll ? 'none' : 'inline-block';
+    }
+
+    function setupEventListeners() {
+        document.getElementById('month').addEventListener('change', loadEmployees);
+        document.getElementById('search').addEventListener('input', renderTable);
+        document.getElementById('downloadSelectedBtn').onclick = onDownloadSelected;
+        document.getElementById('downloadAllBtn').onclick = onDownloadAll;
+        document.getElementById('closeBtn').onclick = closePreview;
+        document.getElementById('modalDownloadBtn').onclick = () => { if(currentPreview) triggerDownload(currentPreview.dataUrl, currentPreview.name); };
+        
+        const modal = document.getElementById('previewModal');
+        modal.addEventListener('click', e => { if (e.target === modal) closePreview(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('visible')) closePreview(); });
+        
+        document.getElementById('list').addEventListener('change', e => {
+            if (e.target.matches('.employee-check, #selectAllCheck')) {
+                if (e.target.id === 'selectAllCheck') {
+                    document.querySelectorAll('#list .employee-check').forEach(c => c.checked = e.target.checked);
+                }
+                updateSelectedCount();
+            }
+        });
+
+        document.getElementById('prevBtn').onclick = () => {
+            const sel = document.getElementById('month'); let idx = sel.selectedIndex;
+            if (idx > 1) { sel.selectedIndex = idx - 1; loadEmployees(); }
+        };
+        document.getElementById('nextBtn').onclick = () => {
+            const sel = document.getElementById('month'); let idx = sel.selectedIndex;
+            if (idx > 0 && idx < sel.options.length - 1) { sel.selectedIndex = idx + 1; loadEmployees(); }
+        };
+    }
+
+    async function init() {
+      msg('Loading available months…', 'info');
+      setupEventListeners();
+      try {
+        const res = await apiGetMonths();
+        if (res && res.ok){
+          populateMonths(res.months || []);
+          const sel = document.getElementById('month');
+          if (sel.options.length > 1) sel.selectedIndex = sel.options.length - 1;
+          await loadEmployees();
+        } else { 
+          throw new Error(res.error || "Could not load month list.");
+        }
+      } catch (err) {
+        msg('Fatal Error: ' + err.message + ' Check API URL and script deployment.', 'error'); 
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
